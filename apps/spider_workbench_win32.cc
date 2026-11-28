@@ -24,7 +24,8 @@
 #include <time.h>   // difftime, localtime_s, strftime, struct tm, time, time_t
 
 #include <FL/Enumerations.H> // FL_ALIGN_INSIDE, FL_ALIGN_LEFT,
-                             // FL_API_VERSION,
+                             // FL_API_VERSION, FL_HELVETICA,
+                             // FL_NORMAL_SIZE
 #include <FL/Fl.H>           // Fl::background, Fl::option,
                              // Fl::OPTION_SIMPLE_ZOOM_SHORTCUT,
                              // Fl::run, Fl::scheme
@@ -38,6 +39,7 @@
 #include <FL/Fl_Window.H>
 #include <FL/filename.H> // fl_filename_isdir
 #include <FL/fl_ask.H>   // fl_alert, fl_choice
+#include <FL/fl_draw.H>  // fl_font, fl_measure
 
 #include "append_escape_arg.cc" // AppendEscapeArg
 
@@ -85,6 +87,7 @@ struct Data
   Fl_Input* spect_dir2;
   Fl_Input* spect_dir3;
   Fl_Input* spect_dir4;
+  Fl_Input* ct_dir;
   Fl_Input* output_root;
   Fl_Check_Button* force;
   Fl_Check_Button* verbose;
@@ -249,10 +252,15 @@ SetCommandLine(const Data& data, const PowershellPathname& powershell_pathname,
     cmd_line += " -f";
   if (data.verbose->value())
     cmd_line += " -spider_verbose";
+  if (data.ct_dir->size() != 0)
+    {
+      cmd_line += " -ct_directory ";
+      // Use data.ct_dir->value() up to the first null character.
+      AppendEscapeArg(data.ct_dir->value(), cmd_line);
+    }
   if (data.output_root->size() != 0)
     {
       cmd_line += " -o ";
-      // Use data.output_root->value() up to the first null character.
       AppendEscapeArg(data.output_root->value(), cmd_line);
     }
   if (data.spect_dir1->size() != 0)
@@ -578,6 +586,13 @@ BrowseSpectDir4Callback(Fl_Widget*, void* p)
   ChooseDirectory(*data->spect_dir4);
 }
 
+void
+BrowseCtDirCallback(Fl_Widget*, void* p)
+{
+  Data* data = (Data*)(p);
+  ChooseDirectory(*data->ct_dir);
+}
+
 // Open a dialog for choosing the output root.  New directories can be
 // created using the dialog.  This is the callback for
 // output_root_browse (in main) and the result populates output_root.
@@ -662,9 +677,10 @@ main(int argc, char* argv[])
   SetConsoleOutputCP(CP_UTF8);
 
   // Widths and heights in pixel units.
-  constexpr int margin = 16; // to window edge
+  constexpr int margin = 10; // to window edge
   constexpr int gap = 16;    // for unrelated widgets
-  constexpr int gap_small = 8;
+  constexpr int gap_small = 6;
+  constexpr int gap_label_to_input = 4;
   constexpr int label_h = 20;
   constexpr int input_h = 26;
   constexpr int control_h = 30; // taller run and stop buttons
@@ -673,21 +689,20 @@ main(int argc, char* argv[])
 
   // Widget coordinates.  X=0, Y=0 is the top left corner of the
   // window.
-  constexpr int spect_dirs_label_y = margin;
-  constexpr int spect_dirs_input_y = spect_dirs_label_y + label_h + gap_small;
-  // 4 input SPECT directories.
+  constexpr int dicom_dirs_label_y = margin;
+  constexpr int spect_dirs_start_y = dicom_dirs_label_y + label_h + gap_small;
+  // 4 input SPECT directories + 1 CT directory.
   constexpr int output_root_label_y
-      = spect_dirs_input_y + (4 * input_h) + (3 * gap_small) + gap;
+      = spect_dirs_start_y + (5 * input_h) + (4 * gap_small) + gap;
   constexpr int output_root_input_y
-      = output_root_label_y + label_h + gap_small;
+      = output_root_label_y + label_h + gap_label_to_input;
   constexpr int force_y = output_root_input_y + input_h + gap;
   constexpr int verbose_y = force_y + label_h + gap_small;
   constexpr int control_y = verbose_y + label_h + gap;
   constexpr int status_y = control_y + control_h + gap;
   constexpr int window_h = status_y + label_h + margin;
+  constexpr double browse_w = (window_w - 2 * margin) / 20.0;
   constexpr double control_x = (window_w - control_w) / 2.0;
-  // Input text box to check box width ratio of 19:1.
-  constexpr double part_w = (window_w - (2 * margin) - gap_small) / 20.0;
 
   // Main window.
   Fl_Window window(window_w, window_h, "Spider Workbench (MS-Windows)");
@@ -702,40 +717,95 @@ main(int argc, char* argv[])
       window.copy_label(new_title);
   }
 
-  // Input SPECT directories (spider operands).
-  Fl_Box spect_dirs_label(margin, spect_dirs_label_y, window_w - (2 * margin),
-                          label_h, "SPECT directories (?)");
-  spect_dirs_label.align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
-  spect_dirs_label.tooltip(
-      "DICOM SOP Class: Positron Emission Tomography Image Storage");
+  // Input DICOM series directories: SPECTs (spider operands) and CT
+  // (-ct_directory CT_DIRECTORY).
+  Fl_Box dicom_dirs_label(margin, dicom_dirs_label_y, window_w - (2 * margin),
+                          label_h, "DICOM series directories (?)");
+  dicom_dirs_label.align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+  dicom_dirs_label.tooltip("SPECT DICOM series must be SOP Class 'Positron "
+                           "Emission Tomography Image Storage'");
 
-  Fl_Input spect_dir1(margin, spect_dirs_input_y, 19 * part_w, input_h);
-  Fl_Button spect_dir1_browse(margin + (19 * part_w) + gap_small,
-                              spect_dirs_input_y, part_w, input_h, "...");
+  // Width of "SPECT 1" in the default font face and size.
+  int spect_dir_label_w = 0;
+  {
+    int h = 0;
+    fl_font(FL_HELVETICA, FL_NORMAL_SIZE);
+    fl_measure("SPECT 1", spect_dir_label_w, h);
+  }
+  int spect_dir_input_w = window_w - (2 * margin) - spect_dir_label_w
+                          - (2 * gap_small) - browse_w;
 
-  Fl_Input spect_dir2(margin, spect_dirs_input_y + input_h + gap_small,
-                      19 * part_w, input_h);
-  Fl_Button spect_dir2_browse(margin + (19 * part_w) + gap_small,
-                              spect_dirs_input_y + input_h + gap_small, part_w,
-                              input_h, "...");
+  // Likewise for "↳ CT for SPECT 1".
+  int ct_dir_label_w = 0;
+  {
+    int h = 0;
+    fl_font(FL_HELVETICA, FL_NORMAL_SIZE);
+    fl_measure("↳ CT for SPECT 1", ct_dir_label_w, h);
+  }
 
-  Fl_Input spect_dir3(margin, spect_dirs_input_y + 2 * (input_h + gap_small),
-                      19 * part_w, input_h);
-  Fl_Button spect_dir3_browse(margin + (19 * part_w) + gap_small,
-                              spect_dirs_input_y + (2 * (input_h + gap_small)),
-                              part_w, input_h, "...");
+  Fl_Box spect_dir1_label(margin, spect_dirs_start_y, window_w - (2 * margin),
+                          input_h, "SPECT 1");
+  spect_dir1_label.align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+  Fl_Input spect_dir1(margin + spect_dir_label_w + gap_small,
+                      spect_dirs_start_y, spect_dir_input_w, input_h);
+  Fl_Button spect_dir1_browse(window_w - margin - browse_w, spect_dirs_start_y,
+                              browse_w, input_h, "...");
 
-  Fl_Input spect_dir4(margin, spect_dirs_input_y + (3 * (input_h + gap_small)),
-                      19 * part_w, input_h);
-  Fl_Button spect_dir4_browse(margin + (19 * part_w) + gap_small,
-                              spect_dirs_input_y + (3 * (input_h + gap_small)),
-                              part_w, input_h, "...");
+  Fl_Box ct_dir_label(margin + (int)(spect_dir_label_w / 3.0),
+                      spect_dirs_start_y + input_h + gap_small,
+                      window_w - (2 * margin) - (int)(spect_dir_label_w / 3.0),
+                      input_h, "↳ CT for SPECT 1");
+  ct_dir_label.align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+  Fl_Input ct_dir(margin + (int)(spect_dir_label_w / 3.0) + ct_dir_label_w
+                      + gap_small,
+                  spect_dirs_start_y + input_h + gap_small,
+                  window_w - (2 * margin) - (int)(spect_dir_label_w / 3.0)
+                      - ct_dir_label_w - (2 * gap_small) - browse_w,
+                  input_h);
+  Fl_Button ct_dir_browse(window_w - margin - browse_w,
+                          spect_dirs_start_y + input_h + gap_small, browse_w,
+                          input_h, "...");
+
+  Fl_Box spect_dir2_label(margin,
+                          spect_dirs_start_y + 2 * (input_h + gap_small),
+                          window_w - (2 * margin), input_h, "SPECT 2");
+  spect_dir2_label.align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+  Fl_Input spect_dir2(margin + spect_dir_label_w + gap_small,
+                      spect_dirs_start_y + 2 * (input_h + gap_small),
+                      spect_dir_input_w, input_h);
+  Fl_Button spect_dir2_browse(window_w - margin - browse_w,
+                              spect_dirs_start_y + 2 * (input_h + gap_small),
+                              browse_w, input_h, "...");
+
+  Fl_Box spect_dir3_label(margin,
+                          spect_dirs_start_y + 3 * (input_h + gap_small),
+                          window_w - (2 * margin), input_h, "SPECT 3");
+  spect_dir3_label.align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+  Fl_Input spect_dir3(margin + spect_dir_label_w + gap_small,
+                      spect_dirs_start_y + 3 * (input_h + gap_small),
+                      spect_dir_input_w, input_h);
+  Fl_Button spect_dir3_browse(window_w - margin - browse_w,
+                              spect_dirs_start_y + 3 * (input_h + gap_small),
+                              browse_w, input_h, "...");
+
+  Fl_Box spect_dir4_label(margin,
+                          spect_dirs_start_y + 4 * (input_h + gap_small),
+                          window_w - (2 * margin), input_h, "SPECT 4");
+  spect_dir4_label.align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+  Fl_Input spect_dir4(margin + spect_dir_label_w + gap_small,
+                      spect_dirs_start_y + 4 * (input_h + gap_small),
+                      spect_dir_input_w, input_h);
+  Fl_Button spect_dir4_browse(window_w - margin - browse_w,
+                              spect_dirs_start_y + 4 * (input_h + gap_small),
+                              browse_w, input_h, "...");
 
   // Output root (-o OUTPUT_ROOT).
   Fl_Box output_root_label(margin, output_root_label_y,
                            window_w - (2 * margin), label_h, "Output root");
   output_root_label.align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
-  Fl_Input output_root(margin, output_root_input_y, 19 * part_w, input_h);
+  Fl_Input output_root(margin, output_root_input_y,
+                       window_w - (2 * margin) - gap_small - browse_w,
+                       input_h);
   {
     char cwd[2048]; // FL_PATH_MAX from <FL/filename.H> is 2048
     if (_getcwd(cwd, sizeof(cwd)))
@@ -752,13 +822,13 @@ main(int argc, char* argv[])
         output_root.value(cwd);
       }
   }
-  Fl_Button output_root_browse(margin + (19 * part_w) + gap_small,
-                               output_root_input_y, part_w, input_h, "...");
+  Fl_Button output_root_browse(window_w - margin - browse_w,
+                               output_root_input_y, browse_w, input_h, "...");
 
   // Force (-f) and verbose (-spider_verbose) check boxes.
-  Fl_Check_Button force(margin, force_y, part_w, label_h,
+  Fl_Check_Button force(margin, force_y, browse_w, label_h,
                         "Ovewrite output files");
-  Fl_Check_Button verbose(margin, verbose_y, part_w, label_h, "Verbose");
+  Fl_Check_Button verbose(margin, verbose_y, browse_w, label_h, "Verbose");
 
   // Run and stop buttons.
   Fl_Button run_button(control_x, control_y, (control_w - gap_small) / 2.0,
@@ -776,6 +846,7 @@ main(int argc, char* argv[])
              .spect_dir2 = &spect_dir2,
              .spect_dir3 = &spect_dir3,
              .spect_dir4 = &spect_dir4,
+             .ct_dir = &ct_dir,
              .output_root = &output_root,
              .force = &force,
              .verbose = &verbose,
@@ -792,6 +863,7 @@ main(int argc, char* argv[])
   spect_dir2_browse.callback(BrowseSpectDir2Callback, &data);
   spect_dir3_browse.callback(BrowseSpectDir3Callback, &data);
   spect_dir4_browse.callback(BrowseSpectDir4Callback, &data);
+  ct_dir_browse.callback(BrowseCtDirCallback, &data);
   output_root_browse.callback(BrowseOutputRootCallback, &data);
   run_button.callback(RunCallback, &data);
   stop_button.callback(StopCallback, &data);
