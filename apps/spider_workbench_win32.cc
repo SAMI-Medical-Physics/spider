@@ -735,12 +735,12 @@ main(int argc, char* argv[])
   int spect_dir_input_w = window_w - (2 * margin) - spect_dir_label_w
                           - (2 * gap_small) - browse_w;
 
-  // Likewise for "↳ CT for SPECT 1".
+  // Likewise for "CT for SPECT 1".
   int ct_dir_label_w = 0;
   {
     int h = 0;
     fl_font(FL_HELVETICA, FL_NORMAL_SIZE);
-    fl_measure("↳ CT for SPECT 1", ct_dir_label_w, h);
+    fl_measure("CT for SPECT 1", ct_dir_label_w, h);
   }
 
   Fl_Box spect_dir1_label(margin, spect_dirs_start_y, window_w - (2 * margin),
@@ -754,7 +754,7 @@ main(int argc, char* argv[])
   Fl_Box ct_dir_label(margin + (int)(spect_dir_label_w / 3.0),
                       spect_dirs_start_y + input_h + gap_small,
                       window_w - (2 * margin) - (int)(spect_dir_label_w / 3.0),
-                      input_h, "↳ CT for SPECT 1");
+                      input_h, "CT for SPECT 1");
   ct_dir_label.align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
   Fl_Input ct_dir(margin + (int)(spect_dir_label_w / 3.0) + ct_dir_label_w
                       + gap_small,
