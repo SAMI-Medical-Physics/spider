@@ -335,7 +335,7 @@ if ($ct_directory -and -not $ct_image)
     # for spider_image_compare.
     $dcm2niix_outdir = "$output_dir/ct1"
     [Console]::Error.WriteLine(
-        'Converting CT DICOM series to 3D image: {1}/ct1.nii.gz',
+        'Converting CT DICOM series to 3D image: {0}/ct1.nii.gz',
         $dcm2niix_outdir
     )
     ensure_filename_available (Join-Path $dcm2niix_outdir 'ct1.nii.gz')
