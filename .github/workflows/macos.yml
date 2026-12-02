@@ -21,7 +21,7 @@ jobs:
           libpng libtiff
       - name: Build ITK
         run: |
-          git clone --branch v5.4.6 --depth 1 \
+          git clone --branch v5.4.8 --depth 1 \
             https://github.com/insightsoftwareconsortium/itk.git \
             ../itk-source
           cmake -S ../itk-source -B ../itk-build \
