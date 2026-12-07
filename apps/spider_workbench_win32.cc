@@ -750,6 +750,10 @@ main(int argc, char* argv[])
                       spect_dirs_start_y, spect_dir_input_w, input_h);
   Fl_Button spect_dir1_browse(window_w - margin - browse_w, spect_dirs_start_y,
                               browse_w, input_h, "...");
+  // We assume the user prefers to use a dialog to choose a directory
+  // rather than typing the name, so give the button the initial
+  // keyboard focus instead of the text input widget.
+  spect_dir1_browse.take_focus();
 
   Fl_Box ct_dir_label(margin + (int)(spect_dir_label_w / 3.0),
                       spect_dirs_start_y + input_h + gap_small,
