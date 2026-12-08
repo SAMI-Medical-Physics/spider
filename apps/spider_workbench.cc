@@ -599,7 +599,8 @@ main(int argc, char* argv[])
   constexpr int margin = 10; // to window edge
   constexpr int gap = 16;    // for unrelated widgets
   constexpr int gap_small = 6;
-  constexpr int gap_label_to_input = 4;
+  constexpr int gap_label_to_input_h = 4;
+  constexpr int gap_label_to_input_w = 10;
   constexpr int label_h = 20;
   constexpr int input_h = 26;
   constexpr int control_h = 30; // taller run and stop buttons
@@ -615,7 +616,7 @@ main(int argc, char* argv[])
   constexpr int output_root_label_y
       = spect_dirs_start_y + (5 * input_h) + (4 * gap_small) + gap;
   constexpr int output_root_input_y
-      = output_root_label_y + label_h + gap_label_to_input;
+      = output_root_label_y + label_h + gap_label_to_input_h;
   constexpr int force_y = output_root_input_y + input_h + gap;
   constexpr int verbose_y = force_y + label_h + gap_small;
   constexpr int control_y = verbose_y + label_h + gap;
@@ -655,7 +656,7 @@ main(int argc, char* argv[])
     fl_measure("SPECT 1", spect_dir_label_w, h);
   }
   int spect_dir_input_w = window_w - (2 * margin) - spect_dir_label_w
-                          - (2 * gap_small) - browse_w;
+                          - gap_small - gap_label_to_input_w - browse_w;
 
   // Likewise for "↳ CT for SPECT 1".
   int ct_dir_label_w = 0;
@@ -668,7 +669,7 @@ main(int argc, char* argv[])
   Fl_Box spect_dir1_label(margin, spect_dirs_start_y, window_w - (2 * margin),
                           input_h, "SPECT 1");
   spect_dir1_label.align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
-  Fl_Input spect_dir1(margin + spect_dir_label_w + gap_small,
+  Fl_Input spect_dir1(margin + spect_dir_label_w + gap_label_to_input_w,
                       spect_dirs_start_y, spect_dir_input_w, input_h);
   Fl_Button spect_dir1_browse(window_w - margin - browse_w, spect_dirs_start_y,
                               browse_w, input_h, "...");
@@ -683,10 +684,11 @@ main(int argc, char* argv[])
                       input_h, "↳ CT for SPECT 1");
   ct_dir_label.align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
   Fl_Input ct_dir(margin + (int)(spect_dir_label_w / 3.0) + ct_dir_label_w
-                      + gap_small,
+                      + gap_label_to_input_w,
                   spect_dirs_start_y + input_h + gap_small,
                   window_w - (2 * margin) - (int)(spect_dir_label_w / 3.0)
-                      - ct_dir_label_w - (2 * gap_small) - browse_w,
+                      - ct_dir_label_w - gap_small - gap_label_to_input_w
+                      - browse_w,
                   input_h);
   Fl_Button ct_dir_browse(window_w - margin - browse_w,
                           spect_dirs_start_y + input_h + gap_small, browse_w,
@@ -696,7 +698,7 @@ main(int argc, char* argv[])
                           spect_dirs_start_y + 2 * (input_h + gap_small),
                           window_w - (2 * margin), input_h, "SPECT 2");
   spect_dir2_label.align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
-  Fl_Input spect_dir2(margin + spect_dir_label_w + gap_small,
+  Fl_Input spect_dir2(margin + spect_dir_label_w + gap_label_to_input_w,
                       spect_dirs_start_y + 2 * (input_h + gap_small),
                       spect_dir_input_w, input_h);
   Fl_Button spect_dir2_browse(window_w - margin - browse_w,
@@ -707,7 +709,7 @@ main(int argc, char* argv[])
                           spect_dirs_start_y + 3 * (input_h + gap_small),
                           window_w - (2 * margin), input_h, "SPECT 3");
   spect_dir3_label.align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
-  Fl_Input spect_dir3(margin + spect_dir_label_w + gap_small,
+  Fl_Input spect_dir3(margin + spect_dir_label_w + gap_label_to_input_w,
                       spect_dirs_start_y + 3 * (input_h + gap_small),
                       spect_dir_input_w, input_h);
   Fl_Button spect_dir3_browse(window_w - margin - browse_w,
@@ -718,7 +720,7 @@ main(int argc, char* argv[])
                           spect_dirs_start_y + 4 * (input_h + gap_small),
                           window_w - (2 * margin), input_h, "SPECT 4");
   spect_dir4_label.align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
-  Fl_Input spect_dir4(margin + spect_dir_label_w + gap_small,
+  Fl_Input spect_dir4(margin + spect_dir_label_w + gap_label_to_input_w,
                       spect_dirs_start_y + 4 * (input_h + gap_small),
                       spect_dir_input_w, input_h);
   Fl_Button spect_dir4_browse(window_w - margin - browse_w,
