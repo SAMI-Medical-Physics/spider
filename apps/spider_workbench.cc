@@ -812,6 +812,10 @@ main(int argc, char* argv[])
   SetStatusLabel(RunStatus::kReady, *data.status);
 
   window.resizable(display);
+  // Window widths smaller than the initial value do not look OK.  Use
+  // the default minimum window height, which is determined such that
+  // the resizable has a minimum height of 100.
+  window.size_range(window_w, window_h - display_h + 100);
   Fl_Tooltip::delay(0.5f);
 
 #if FL_API_VERSION >= 10400

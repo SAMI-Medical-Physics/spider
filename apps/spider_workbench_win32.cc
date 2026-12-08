@@ -878,6 +878,8 @@ main(int argc, char* argv[])
   SetStatusLabel(RunStatus::kReady, *data.status);
 
   window.resizable(status);
+  // Window widths smaller than the initial value do not look OK.
+  window.size_range(window_w, window_h);
   Fl_Tooltip::delay(0.5f);
 
 #if FL_API_VERSION >= 10400
