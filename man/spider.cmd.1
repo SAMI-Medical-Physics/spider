@@ -1,0 +1,128 @@
+.\" SPDX-License-Identifier: GFDL-1.3-or-later
+.\" Copyright (C) 2026 South Australia Medical Imaging
+.Dd 20 December 2026
+.Dt SPIDER 1
+.Os
+.Sh NAME
+.Nm spider
+.Nd compute a time-integrated activity image
+.Sh SYNOPSIS
+.Nm spider
+.Op Fl f
+.Op Fl spider_verbose
+.Op Fl version
+.Op Fl ct_directory Ar ct_directory
+.Op Fl ct_image Ar ct_image
+.Op Fl e Ar elastix_param
+.Op Fl o Ar output_root
+.Op Fl z Ar time_zone Ns Oo , Ns Ar time_zone ... Oc
+.Ar directory1
+.Ar directory2
+.Ar ...
+.Sh DESCRIPTION
+.Nm
+computes the time-integrated activity image from a time series of two
+or more SPECT scans.
+Each directory argument specifies a SPECT DICOM series of SOP Class
+Positron Emission Tomography Image Storage.
+SPECT images are registered to the SPECT in
+.Ar directory1 .
+All SPECTs are expected to have the same value for the DICOM attribute
+Units (0054,1001), and the resulting time-integrated activity image
+has those units \(mu seconds.
+.Pp
+All output files produced by
+.Nm
+are placed in an output directory.
+By default, the output directory is created under the current working
+directory.
+The name of the output directory is the radiopharmaceutical
+administration identifier computed by
+.Xr spider_id 1 .
+.Nm
+prints the name of the output directory, prefixed by
+.Ar output_root
+and using '\\' to separate directories if the
+.Fl o
+option is specified, to the standard output.  The time-integrated
+activity image is written in compressed NIfTI format to a file named
+.Pa tia.nii.gz
+in the output directory.
+.Pp
+The options are as follows:
+.Bl -tag -width Ds
+.It Fl ct_directory Ar ct_directory
+Use the CT image from the DICOM series in
+.Ar ct_directory
+as a greyscale background in images comparing registered SPECT images.
+It is expected to be co-registered with the SPECT in
+.Ar directory1
+but may have different size, spacing, origin, and direction.
+This option does not affect the computed time-integrated activity
+image.
+This option has no effect if the
+.Fl C
+option is specified.
+.Pp
+.It Fl ct_image Ar ct_image
+Use a CT image as a greyscale background in images comparing
+registered SPECT images.
+It is expected to be co-registered with the SPECT in
+.Ar directory1
+but may have different size, spacing, origin, and direction.
+This option does not affect the computed time-integrated activity
+image.
+.Pp
+The file
+.Ar ct_image
+may be in NIfTI format, compressed or not.
+MetaImage and NRRD formats are also supported if the corresponding
+ImageIO module is included in the ITK library against which
+.Xr spider_image_compare 1
+was built.
+The file name must have a suffix corresponding to its file format.
+For MetaImage and NRRD detached header formats, the name of the header
+file must be specified.
+.Pp
+.It Fl e Ar elastix_param
+The elastix parameter file to use for SPECT image registration.
+See
+.Lk http://elastix.dev
+for details.
+The default is the installed
+.Pa share/spider/Parameters_Rigid.txt .
+The values of the parameters WriteResultImage and ResultImageFormat
+are ignored and set to "true" and "nii", respectively.
+.Pp
+.It Fl f
+Overwrite output files.
+.Pp
+.It Fl o Ar output_root
+The directory under which the output directory is created.
+If omitted, the current working directory is used.
+If
+.Ar output_root
+does not exist, it is created.
+.Pp
+.It Fl spider_verbose
+Verbose mode.
+Print additional informational messages.
+.Pp
+.It Fl version
+Display the version number and exit.
+.Pp
+.It Fl z Ar time_zone
+For this SPECT's DICOM series, interpret DICOM Date, Time, and Date
+Time values that lack an explicit time zone in
+.Ar time_zone ,
+the name of a time zone in the IANA tz database (e.g. Europe/Paris).
+If this option is specified only once, this time zone is used for all
+SPECTs.
+If this option is specified more than once, it must be specified once
+for each SPECT, in the same order as the directory arguments.
+If omitted, the local time zone is used for all SPECTs.
+.El
+.Sh EXIT STATUS
+.Ex -std
+.Sh SEE ALSO
+.Xr spider_tia 1
