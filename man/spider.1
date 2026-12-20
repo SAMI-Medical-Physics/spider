@@ -1,6 +1,6 @@
 .\" SPDX-License-Identifier: GFDL-1.3-or-later
 .\" Copyright (C) 2026 South Australia Medical Imaging
-.Dd 6 November 2026
+.Dd 20 December 2026
 .Dt SPIDER 1
 .Os
 .Sh NAME
@@ -38,7 +38,11 @@ The name of the output directory is the radiopharmaceutical
 administration identifier computed by
 .Xr spider_id 1 .
 .Nm
-prints the name of the output directory to the standard output.
+prints the name of the output directory, prefixed by
+.Dq Ar output_root Ns /
+if the
+.Fl o
+option is specified, to the standard output.
 The time-integrated activity image is written in compressed NIfTI
 format to a file named
 .Pa tia.nii.gz
