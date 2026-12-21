@@ -45,7 +45,7 @@ jobs:
       # use 1.4.
       - name: Build FLTK
         run: |
-          git clone --branch release-1.4.5 --depth 1 `
+          git clone --branch branch-1.4 --depth 1 `
             https://github.com/fltk/fltk.git ../fltk-source
           cmake -S ../fltk-source -B ../fltk-build `
             -DCMAKE_INSTALL_PREFIX="$PWD/../fltk-install"
