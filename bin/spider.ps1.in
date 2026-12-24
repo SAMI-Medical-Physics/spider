@@ -151,10 +151,10 @@ New-Item -ItemType Directory -Path $output_dir -Force -ErrorAction Stop |
 $i = 1
 foreach ($d in $directories)
 {
-    $dcm2niix_outdir = "$output_dir/spect$i"
+    $dcm2niix_outdir = Join-Path $output_dir "spect$i"
     [Console]::Error.WriteLine(
-        'Converting SPECT {0} DICOM series to 3D image: {1}/spect{0}.nii.gz',
-        $i, $dcm2niix_outdir
+        'Converting SPECT {0} DICOM series to 3D image: {1}',
+        $i, (Join-Path $dcm2niix_outdir "spect$i.nii.gz")
     )
     ensure_filename_available (Join-Path $dcm2niix_outdir "spect$i.nii.gz")
 
@@ -333,10 +333,10 @@ if ($ct_directory -and -not $ct_image)
 {
     # Convert the CT DICOM series in $ct_directory to a 3D NIfTI image
     # for spider_image_compare.
-    $dcm2niix_outdir = "$output_dir/ct1"
+    $dcm2niix_outdir = Join-Path $output_dir 'ct1'
     [Console]::Error.WriteLine(
-        'Converting CT DICOM series to 3D image: {0}/ct1.nii.gz',
-        $dcm2niix_outdir
+        'Converting CT DICOM series to 3D image: {0}',
+        (Join-Path $dcm2niix_outdir 'ct1.nii.gz')
     )
     ensure_filename_available (Join-Path $dcm2niix_outdir 'ct1.nii.gz')
 
@@ -461,10 +461,10 @@ if ($ct_image)
 
 for ($i=2; $i -le $directories.Count; $i++)
 {
-    $elastix_outdir = "$output_dir/registered_spect$i"
+    $elastix_outdir = Join-Path $output_dir "registered_spect$i"
     [Console]::Error.WriteLine(
-        'Registering SPECT {0} to SPECT 1: {1}/result.0.nii.gz',
-        $i, $elastix_outdir
+        'Registering SPECT {0} to SPECT 1: {1}',
+        $i, (Join-Path $elastix_outdir 'result.0.nii.gz')
     )
     ensure_filename_available (Join-Path $elastix_outdir 'result.0.nii')
     New-Item -ItemType Directory -Path $elastix_outdir -Force `
