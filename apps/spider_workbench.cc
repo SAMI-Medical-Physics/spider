@@ -33,7 +33,7 @@
 #include <FL/Fl_Widget.H>
 #include <FL/Fl_Window.H>
 #include <FL/filename.H> // fl_filename_isdir
-#include <FL/fl_ask.H>   // fl_alert, fl_choice
+#include <FL/fl_ask.H>   // fl_alert, fl_choice_n
 #include <FL/fl_draw.H>  // fl_font, fl_measure
 
 extern char** environ; // for posix_spawn
@@ -573,10 +573,10 @@ CloseWindowCallback(Fl_Widget* w, void* p)
       return;
     }
 
-  switch (fl_choice("A spider process is running; kill it and exit anyway?",
-                    "Yes", "No", 0))
+  int ret = fl_choice_n(
+      "A spider process is running; kill it and exit anyway?", "Yes", "No", 0);
+  if (ret == 0) // yes
     {
-    case 0: // yes
       // The child process may finish before the user makes their
       // choice.
       if (data->child_pid != 0)
@@ -587,8 +587,6 @@ CloseWindowCallback(Fl_Widget* w, void* p)
             }
         }
       w->hide();
-      break;
-    case 1:; // no (default)
     }
 }
 

@@ -38,7 +38,7 @@
 #include <FL/Fl_Widget.H>
 #include <FL/Fl_Window.H>
 #include <FL/filename.H> // fl_filename_isdir
-#include <FL/fl_ask.H>   // fl_alert, fl_choice
+#include <FL/fl_ask.H>   // fl_alert, fl_choice_n
 #include <FL/fl_draw.H>  // fl_font, fl_measure
 
 #include "append_escape_arg.cc" // AppendEscapeArg
@@ -625,30 +625,29 @@ CloseWindowCallback(Fl_Widget* w, void* p)
       w->hide();
       break;
     case WAIT_TIMEOUT:
-      switch (
-          fl_choice("A spider process is running; kill it and exit anyway?",
-                    "Yes", "No", 0))
-        {
-        case 0: // yes
-
-          // XXX: The child process may terminate and the timer
-          // (CheckChildProcessCallback) may run before the user makes
-          // their choice.
-          if (data->child_job_handle != HANDLE{})
-            {
-              // data->child_job_handle is still a valid handle (the
-              // timer hasn't ran and closed it yet).
-              if (!TerminateJobObject(data->child_job_handle, 1))
-                {
-                  fprintf(stderr,
-                          "TerminateJobObject failed (error code %lu)\n",
-                          GetLastError());
-                }
-            }
-          w->hide();
-          break;
-        case 1:; // no (default)
-        }
+      {
+        int ret = fl_choice_n(
+            "A spider process is running; kill it and exit anyway?", "Yes",
+            "No", 0);
+        if (ret == 0) // yes
+          {
+            // XXX: The child process may terminate and the timer
+            // (CheckChildProcessCallback) may run before the user makes
+            // their choice.
+            if (data->child_job_handle != HANDLE{})
+              {
+                // data->child_job_handle is still a valid handle (the
+                // timer hasn't ran and closed it yet).
+                if (!TerminateJobObject(data->child_job_handle, 1))
+                  {
+                    fprintf(stderr,
+                            "TerminateJobObject failed (error code %lu)\n",
+                            GetLastError());
+                  }
+              }
+            w->hide();
+          }
+      }
       break;
     case WAIT_FAILED:
       fprintf(stderr, "WaitForSingleObject failed (error code %lu)\n",
