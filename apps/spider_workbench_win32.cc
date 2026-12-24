@@ -831,9 +831,10 @@ main(int argc, char* argv[])
                                output_root_input_y, browse_w, input_h, "...");
 
   // Force (-f) and verbose (-spider_verbose) check boxes.
-  Fl_Check_Button force(margin, force_y, browse_w, label_h,
+  Fl_Check_Button force(margin, force_y, window_w - (2 * margin), label_h,
                         "Ovewrite output files");
-  Fl_Check_Button verbose(margin, verbose_y, browse_w, label_h, "Verbose");
+  Fl_Check_Button verbose(margin, verbose_y, window_w - (2 * margin), label_h,
+                          "Verbose");
 
   // Run and stop buttons.
   Fl_Button run_button(control_x, control_y, (control_w - gap_small) / 2.0,
